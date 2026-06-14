@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIAKAD SD Nusantara</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Gaya CSS tidak ada yang diubah, tetap sama kerennya! */
+        :root {
+            --krem: #FDFBF7; --hitam: #1A1A1A; --merah-sd: #E33939; 
+            --merah-gelap: #991B1B; --kuning-kunyit: #FFB000;
+            --hijau-rimba: #2C5545; --abu-terang: #F3F4F6; --abu-gelap: #6B7280;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--krem);
+            color: var(--hitam); background-image: radial-gradient(#D1D5DB 2px, transparent 2px);
+            background-size: 24px 24px; padding: 30px 20px 60px; line-height: 1.5;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .logo-box {
+            border: 3px solid var(--hitam); padding: 10px 20px;
+            background: #fff; border-radius: 12px; box-shadow: 5px 5px 0px var(--merah-sd);
+        }
+        h1 { font-size: 1.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: -0.5px; }
+        .badge-status {
+            background: var(--hijau-rimba); color: white; padding: 8px 16px;
+            border: 3px solid var(--hitam); border-radius: 30px; font-weight: 800;
+            box-shadow: 3px 3px 0px var(--hitam);
+        }
+        .folder-tabs {
+            display: flex; gap: 6px; overflow-x: auto; padding-bottom: 0;
+            margin-bottom: -3px; z-index: 10; position: relative;
+        }
+        .tab {
+            padding: 12px 24px; background: var(--abu-terang); border: 3px solid var(--hitam); 
+            border-bottom: none; border-radius: 12px 12px 0 0; font-weight: 800;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .tab:hover { background: #fff; }
+        .tab.active { background: var(--merah-sd); color: white; padding-bottom: 16px; font-size: 1.05rem; }
+        .buku-induk {
+            display: grid; grid-template-columns: 320px 1fr; gap: 0;
+            background: #fff; border: 3px solid var(--hitam);
+            border-radius: 0 16px 16px 16px; box-shadow: 8px 8px 0px var(--hitam);
+            min-height: 550px; position: relative; z-index: 1;
+        }
+        @media (max-width: 850px) { .buku-induk { grid-template-columns: 1fr; } }
+        .panel-kiri {
+            border-right: 3px solid var(--hitam); background: var(--krem);
+            border-radius: 0 0 0 13px; display: flex; flex-direction: column;
+        }
+        .header-panel { padding: 16px; border-bottom: 3px solid var(--hitam); background: var(--kuning-kunyit); font-weight: 800; display: flex; justify-content: space-between;}
+        .search-box { padding: 12px 16px; border-bottom: 3px solid var(--hitam); background: #fff; }
+        .search-box input {
+            width: 100%; padding: 8px 12px; border: 2px solid var(--hitam);
+            border-radius: 6px; font-family: inherit; font-weight: 600;
+        }
+        .search-box input:focus { outline: none; background: var(--abu-terang); }
+        .list-murid { flex-grow: 1; overflow-y: auto; padding: 16px; max-height: 350px; }
+        .murid-item {
+            padding: 12px; border: 3px solid var(--hitam); border-radius: 8px;
+            margin-bottom: 10px; background: #fff; cursor: pointer;
+            font-weight: 700; transition: transform 0.1s; display: flex; flex-direction: column;
+        }
+        .murid-item span.nis { font-size: 0.75rem; color: var(--abu-gelap); font-weight: 600; font-family: monospace; }
+        .murid-item:hover { transform: translateX(5px); }
+        .murid-item.terpilih { background: var(--hijau-rimba); color: white; box-shadow: 4px 4px 0px var(--hitam); }
+        .murid-item.terpilih span.nis { color: #A7F3D0; }
+        .form-tambah-murid { padding: 16px; border-top: 3px solid var(--hitam); background: #fff; border-radius: 0 0 0 12px; }
+        .form-tambah-murid input {
+            width: 100%; padding: 10px; border: 2px solid var(--hitam);
+            border-radius: 6px; font-family: inherit; font-weight: 600; margin-bottom: 8px;
+        }
+        .form-tambah-murid input:focus { outline: none; background: var(--kuning-kunyit); }
+        .btn-tambah {
+            width: 100%; padding: 10px; background: var(--hitam); color: white;
+            border: 2px solid var(--hitam); border-radius: 6px; font-weight: 800; cursor: pointer; margin-top: 4px;
+            transition: transform 0.1s;
+        }
+        .btn-tambah:active { transform: scale(0.98); }
+        .panel-kanan { display: flex; flex-direction: column; }
+        .kosong { text-align: center; color: var(--abu-gelap); font-weight: 600; margin: auto; padding: 40px; }
+        .konten-kanan { display: none; padding: 24px; }
+        .konten-kanan.aktif { display: block; }
+        .profil-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px; border: 3px solid var(--hitam); border-radius: 12px;
+            margin-bottom: 24px; background: var(--abu-terang);
+        }
+        .profil-info h2 { font-size: 1.4rem; font-weight: 800; }
+        .profil-info p { font-size: 0.85rem; color: var(--abu-gelap); font-weight: 600; font-family: monospace; }
+        .stats-box { text-align: right; }
+        .nilai-rata { font-size: 2rem; font-weight: 800; line-height: 1; color: var(--hitam); }
+        .status-lulus { font-size: 0.8rem; font-weight: 800; padding: 4px 8px; border-radius: 4px; text-transform: uppercase; border: 2px solid var(--hitam); display: inline-block; margin-top: 4px; }
+        .bg-aman { background: var(--hijau-rimba); color: white; }
+        .bg-remedial { background: var(--merah-sd); color: white; }
+        .bg-kosong { background: #ccc; color: var(--hitam); }
+        .grid-mapel { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+        .grup-mapel { 
+            background: #fff; padding: 16px; border: 3px solid var(--hitam); 
+            border-radius: 12px; position: relative;
+        }
+        .grup-mapel label { display: block; font-weight: 800; font-size: 0.85rem; margin-bottom: 8px; }
+        .grup-mapel input {
+            width: 100%; padding: 12px; border: 2px solid var(--hitam);
+            border-radius: 8px; font-size: 1.3rem; font-weight: 800; text-align: center;
+            transition: all 0.2s;
+        }
+        .grup-mapel input:focus { outline: none; box-shadow: 3px 3px 0px var(--hitam); transform: translate(-2px, -2px); }
+        .grup-mapel input.error {
+            border-color: var(--merah-sd); background: #FEE2E2; color: var(--merah-gelap);
+            box-shadow: 0 0 0; transform: none;
+        }
+        .pesan-error {
+            display: none; color: var(--merah-sd); font-size: 0.75rem; font-weight: 700;
+            margin-top: 6px; text-align: center; background: #FEE2E2; padding: 4px; border-radius: 4px;
+        }
+        .btn-simpan {
+            margin-top: 24px; width: 100%; padding: 16px;
+            background: var(--kuning-kunyit); color: var(--hitam);
+            border: 3px solid var(--hitam); border-radius: 12px;
+            font-size: 1.1rem; font-weight: 800; text-transform: uppercase;
+            cursor: pointer; box-shadow: 4px 4px 0px var(--hitam); transition: all 0.1s;
+        }
+        .btn-simpan:active:not(:disabled) { box-shadow: 0 0 0; transform: translate(4px, 4px); }
+        .btn-simpan:disabled { background: #ccc; cursor: not-allowed; box-shadow: none; transform: none; color: #888; }
+        #toast {
+            visibility: hidden; min-width: 250px; background-color: var(--hijau-rimba);
+            color: #fff; text-align: center; border: 3px solid var(--hitam); border-radius: 8px;
+            padding: 16px; position: fixed; z-index: 1000; left: 50%; bottom: 30px;
+            font-weight: 800; transform: translateX(-50%); box-shadow: 5px 5px 0px var(--hitam);
+        }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo-box">
+            <h1>🎒 Buku Induk Nilai</h1>
+        </div>
+        <div class="badge-status" id="db-status">Cloud Sync: MENGHUBUNGKAN ⏳</div>
+    </header>
+
+    <div class="folder-tabs" id="tabs"></div>
+
+    <div class="buku-induk">
+        <div class="panel-kiri">
+            <div class="header-panel">
+                <span id="judul-kelas">Kelas 1</span>
+                <span>👥 <span id="total-murid">0</span></span>
+            </div>
+            
+            <div class="search-box">
+                <input type="text" id="inp-cari" placeholder="🔍 Cari Nama / NIS..." oninput="renderListMurid()">
+            </div>
+
+            <div class="list-murid" id="list-murid"></div>
+            
+            <div class="form-tambah-murid">
+                <input type="text" id="inp-nis-baru" placeholder="NIS (Contoh: 101032)">
+                <input type="text" id="inp-nama-baru" placeholder="Nama Murid Baru...">
+                <button class="btn-tambah" onclick="tambahMurid()">+ Daftarkan Murid</button>
+            </div>
+        </div>
+
+        <div class="panel-kanan">
+            <div id="pesan-kosong" class="kosong">
+                <h2>Belum Ada Murid Terpilih</h2>
+                <p>Silakan pilih nama murid dari daftar di sebelah kiri untuk melihat dan merapikan nilainya.</p>
+            </div>
+
+            <div id="konten-kanan" class="konten-kanan">
+                <div class="profil-bar">
+                    <div class="profil-info">
+                        <h2 id="profil-nama">Nama Murid</h2>
+                        <p>NIS: <span id="profil-nis">1010324000</span> | Kelas: <span id="profil-kelas">1</span></p>
+                    </div>
+                    <div class="stats-box">
+                        <div class="nilai-rata" id="stat-rata">-</div>
+                        <div class="status-lulus" id="stat-status">Belum Dinilai</div>
+                    </div>
+                </div>
+
+                <div class="grid-mapel">
+                    <div class="grup-mapel">
+                        <label>Agama & Budi Pekerti</label>
+                        <input type="number" id="val-agama" class="inp-nilai" placeholder="0-100" oninput="validasi(this)">
+                        <div class="pesan-error">⚠️ Harus 0 - 100!</div>
+                    </div>
+                    <div class="grup-mapel">
+                        <label>Pend. Pancasila</label>
+                        <input type="number" id="val-pend" class="inp-nilai" placeholder="0-100" oninput="validasi(this)">
+                        <div class="pesan-error">⚠️ Harus 0 - 100!</div>
+                    </div>
+                    <div class="grup-mapel">
+                        <label>Bahasa Indonesia</label>
+                        <input type="number" id="val-bahasa_indonesia" class="inp-nilai" placeholder="0-100" oninput="validasi(this)">
+                        <div class="pesan-error">⚠️ Harus 0 - 100!</div>
+                    </div>
+                    <div class="grup-mapel">
+                        <label>Matematika</label>
+                        <input type="number" id="val-matematika" class="inp-nilai" placeholder="0-100" oninput="validasi(this)">
+                        <div class="pesan-error">⚠️ Harus 0 - 100!</div>
+                    </div>
+                    <div class="grup-mapel">
+                        <label>Ilmu Pengetahuan Alam</label>
+                        <input type="number" id="val-ipa" class="inp-nilai" placeholder="0-100" oninput="validasi(this)">
+                        <div class="pesan-error">⚠️ Harus 0 - 100!</div>
+                    </div>
+                    <div class="grup-mapel">
+                        <label>Ilmu Pengetahuan Sosial</label>
+                        <input type="number" id="val-ips" class="inp-nilai" placeholder="0-100" oninput="validasi(this)">
+                        <div class="pesan-error">⚠️ Harus 0 - 100!</div>
+                    </div>
+                </div>
+
+                <button id="btn-simpan" class="btn-simpan" onclick="simpanNilai()">💾 Simpan & Sinkronisasi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast">✅ Data berhasil disimpan!</div>
+
+<script>
+    // --- MENGGUNAKAN API LARAVEL BUKAN DATA DUMMY LAGI ---
+    const API_URL = 'http://localhost:8000/api';
+    let dbSekolah = [];
+    let kelasAktif = 1;
+    let muridAktifId = null;
+
+    // --- Mengambil Data Asli dari Database MySQL ---
+    async function fetchSemuaData() {
+        try {
+            const response = await fetch(`${API_URL}/rapor/murid`);
+            if (!response.ok) throw new Error("Gagal mengambil data");
+            
+            dbSekolah = await response.json();
+            document.getElementById('db-status').innerText = 'Cloud Sync: TERHUBUNG 🟢';
+            renderListMurid();
+
+            // Jika sedang ada murid yang dipilih, perbarui datanya di form
+            if(muridAktifId) {
+                pilihMurid(muridAktifId);
+            }
+        } catch (error) {
+            console.error(error);
+            document.getElementById('db-status').innerText = 'Cloud Sync: GAGAL 🔴';
+            document.getElementById('db-status').style.background = 'var(--merah-sd)';
+        }
+    }
+
+    function renderTabs() {
+        let html = '';
+        for(let i = 1; i <= 6; i++) {
+            html += `<div class="tab ${i === kelasAktif ? 'active' : ''}" onclick="gantiKelas(${i})">📁 Kelas ${i}</div>`;
+        }
+        document.getElementById('tabs').innerHTML = html;
+    }
+
+    function renderListMurid() {
+        document.getElementById('judul-kelas').innerText = `Kelas ${kelasAktif}`;
+        const list = document.getElementById('list-murid');
+        const kataKunci = document.getElementById('inp-cari').value.toLowerCase();
+        
+        let muridDiKelas = dbSekolah.filter(m => String(m.kelas) === String(kelasAktif));
+        document.getElementById('total-murid').innerText = muridDiKelas.length;
+        
+        if (kataKunci) {
+            muridDiKelas = muridDiKelas.filter(m => 
+                m.nama.toLowerCase().includes(kataKunci) || m.nis.toLowerCase().includes(kataKunci)
+            );
+        }
+        
+        if(muridDiKelas.length === 0) {
+            list.innerHTML = `<div style="text-align:center; color:var(--abu-gelap); font-weight:600; margin-top:20px;">Belum ada data murid di kelas ini.</div>`;
+            return;
+        }
+
+        list.innerHTML = muridDiKelas.map(m => `
+            <div class="murid-item ${m.id === muridAktifId ? 'terpilih' : ''}" onclick="pilihMurid(${m.id})">
+                <span class="nis">NIS: ${m.nis}</span>
+                <span>${m.nama}</span>
+            </div>
+        `).join('');
+    }
+
+    function gantiKelas(kelas) {
+        kelasAktif = kelas;
+        muridAktifId = null;
+        document.getElementById('inp-cari').value = ''; 
+        document.getElementById('pesan-kosong').style.display = 'block';
+        document.getElementById('konten-kanan').classList.remove('aktif');
+        renderTabs(); renderListMurid();
+    }
+
+    // --- Mendaftarkan Murid ke API ---
+    async function tambahMurid() {
+        const nis = document.getElementById('inp-nis-baru').value.trim();
+        const nama = document.getElementById('inp-nama-baru').value.trim();
+        
+        if(!nis || !nama) {
+            alert('⚠️ NIS dan Nama Murid wajib diisi semua ya!');
+            return;
+        }
+
+        const btnTambah = document.querySelector('.btn-tambah');
+        btnTambah.innerText = 'Menyimpan...';
+        
+        try {
+            const req = await fetch(`${API_URL}/rapor/murid`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ nis: nis, nama: nama, kelas: kelasAktif })
+            });
+
+            if (req.ok) {
+                document.getElementById('inp-nis-baru').value = ''; 
+                document.getElementById('inp-nama-baru').value = ''; 
+                await fetchSemuaData(); // Reload data dari database
+            } else {
+                alert("Gagal menambahkan murid! (Pastikan NIS belum dipakai)");
+            }
+        } catch (e) {
+            alert("Error server!");
+        }
+        btnTambah.innerText = '+ Daftarkan Murid';
+    }
+
+    function pilihMurid(id) {
+    muridAktifId = id;
+    renderListMurid();
+    
+    const murid = dbSekolah.find(m => m.id === id);
+    
+    document.getElementById('pesan-kosong').style.display = 'none';
+    document.getElementById('konten-kanan').classList.add('aktif');
+    
+    document.getElementById('profil-nama').innerText = murid.nama;
+    document.getElementById('profil-nis').innerText = murid.nis;
+    document.getElementById('profil-kelas').innerText = murid.kelas;
+    
+    // INI YANG DIPERBAIKI:
+    // Langsung ambil dari 'murid[f]', tidak lewat 'murid.nilai'
+    const fields = ['agama', 'pend', 'bahasa_indonesia', 'matematika', 'ipa', 'ips'];
+    fields.forEach(f => {
+        let el = document.getElementById('val-' + f);
+        if (el) {
+            // Langsung ambil nilai dari objek murid
+            el.value = (murid[f] !== null && murid[f] !== undefined) ? murid[f] : '';
+            el.classList.remove('error');
+        }
+    });
+
+    document.getElementById('btn-simpan').disabled = false;
+    kalkulasiRataRata();
+}
+    function validasi(inputEl) {
+        const val = parseInt(inputEl.value);
+        const errorMsg = inputEl.nextElementSibling;
+        
+        if(inputEl.value !== '' && (val < 0 || val > 100)) {
+            inputEl.classList.add('error');
+            errorMsg.style.display = 'block';
+        } else {
+            inputEl.classList.remove('error');
+            errorMsg.style.display = 'none';
+        }
+
+        const adaError = document.querySelectorAll('.inp-nilai.error').length > 0;
+        document.getElementById('btn-simpan').disabled = adaError;
+        if(!adaError) kalkulasiRataRata();
+    }
+
+    function kalkulasiRataRata() {
+        const inputs = document.querySelectorAll('.inp-nilai');
+        let total = 0, count = 0;
+
+        inputs.forEach(inp => {
+            if(inp.value !== '') {
+                total += parseInt(inp.value); count++;
+            }
+        });
+
+        const statRata = document.getElementById('stat-rata');
+        const statStatus = document.getElementById('stat-status');
+
+        if(count === 0) {
+            statRata.innerText = '-';
+            statStatus.innerText = 'Belum Dinilai';
+            statStatus.className = 'status-lulus bg-kosong';
+        } else {
+            let rata = (total / count).toFixed(1);
+            statRata.innerText = rata;
+            
+            if(rata >= 75) {
+                statStatus.innerText = kelasAktif === 6 ? 'Lulus 🎓' : 'Naik Kelas 📈';
+                statStatus.className = 'status-lulus bg-aman';
+            } else {
+                statStatus.innerText = kelasAktif === 6 ? 'Tidak Lulus 🛑' : 'Tinggal Kelas 🛑';
+                statStatus.className = 'status-lulus bg-remedial';
+            }
+        }
+    }
+
+  // --- Menyimpan Nilai ke API ---
+    async function simpanNilai() {
+        if (!muridAktifId) {
+            alert("Gagal: Tidak ada murid yang dipilih!");
+            return;
+        }
+
+        let nilaiBaru = {};
+        const fields = ['agama', 'pend', 'bahasa_indonesia', 'matematika', 'ipa', 'ips'];
+        
+        fields.forEach(f => {
+            let el = document.getElementById('val-' + f);
+            nilaiBaru[f] = el ? (parseInt(el.value) || 0) : 0;
+        });
+
+        const btnSimpan = document.getElementById('btn-simpan');
+        btnSimpan.innerText = 'MENGIRIM...';
+        btnSimpan.disabled = true;
+
+        try {
+            const response = await fetch(`${API_URL}/rapor/murid/${muridAktifId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify(nilaiBaru)
+            });
+
+            console.log("Status Response:", response.status);
+            const result = await response.json();
+            console.log("Hasil dari Server:", result);
+
+            if (response.ok) {
+                alert("Berhasil disimpan!");
+                await fetchSemuaData(); // Sinkronisasi ulang data
+                pilihMurid(muridAktifId); // Refresh tampilan input
+            } else {
+                alert("Gagal menyimpan! " + (result.message || ""));
+            }
+        } catch (e) {
+            console.error("Koneksi error:", e);
+            alert("Error server, tidak bisa tersambung.");
+        } finally {
+            btnSimpan.innerText = '💾 Simpan & Sinkronisasi';
+            btnSimpan.disabled = false;
+        }
+    }
+
+    // Panggil fungsi ambil data MySQL saat pertama kali web dibuka
+    renderTabs();
+    fetchSemuaData(); 
+</script>
+</body>
+</html>

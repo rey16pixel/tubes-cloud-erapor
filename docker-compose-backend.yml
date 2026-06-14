@@ -1,0 +1,19 @@
+services:
+  backend:
+    image: bitnami/laravel:latest
+    container_name: erapor_backend
+    user: root
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_CONNECTION=mysql
+      - DB_HOST=192.168.56.10
+      - DB_PORT=3306
+      - DB_DATABASE=erapor
+      - DB_USERNAME=tubesuser
+      - DB_PASSWORD=tubespassword123
+    volumes:
+      - ./backend:/app
+    # --- JURUS PAMUNGKAS: BYPASS SECURITY BITNAMI ---
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["php artisan serve --host=0.0.0.0 --port=8000"]

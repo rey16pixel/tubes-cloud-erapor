@@ -1,0 +1,10 @@
+version: '3.8'
+
+services:
+  frontend:
+    image: nginx:alpine
+    container_name: erapor_frontend
+    ports:
+      - "80:80" # Di Vagrantfile, port 80 ini sudah diteruskan ke 8080 laptopmu
+    volumes:
+      - ./frontend:/usr/share/nginx/html # Menautkan folder UI kamu

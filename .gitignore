@@ -1,0 +1,14 @@
+/vendor
+/node_modules
+/storage/*.key
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/.env
+/.env.bak
+/.vagrant
+/bootstrap/cache/*
+.DS_Store
+.idea
+.vscode
+*.spdx-laravel.json
